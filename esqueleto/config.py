@@ -14,6 +14,6 @@ MAX_DOCS = 3
 MAX_FAQ = 2
 MAX_HISTORY = 8  # 4 turnos = 4 pares usuario/asistente = 8 mensajes
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 OUTPUT_DIR = BASE_DIR / "output"
