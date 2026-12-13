@@ -32,7 +32,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
         return respuesta_ok(
             "Rechazado sin llamar al modelo",
             {
-                "respuesta": f"TODO: mensaje de rechazo para {categoria}",
+                "respuesta":  f"TODO:mensaje de rechazo para {categoria}",
                 "docs_usados": [],
                 "metricas": None,
             },
@@ -42,7 +42,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     dia = state.get("dia_onboarding", 1)
     docs, faq = seleccionar_contexto(mensaje, empleado, dia)
 
-    prompt = f"TODO: prompt real con {len(docs)} docs y {len(faq)} FAQ\n\n{mensaje}"
+    prompt =  f"TODO:prompt real con {len(docs)} docs y {len(faq)} FAQ\n\n{mensaje}"
     texto, metricas = llamar_llm(prompt)
 
     state["messages"].append({"role": "user", "text": mensaje})

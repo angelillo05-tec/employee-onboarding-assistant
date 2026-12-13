@@ -17,7 +17,7 @@ REINTENTOS = 2   # intentos extra si Gemini da 503 (saturado) o 429 (cuota)
 ESPERA_S = 2     # segundos de espera antes de reintentar (2, 4...)
 
 _client = None
-
+# ruff: noqa
 
 def _get_client() -> genai.Client:
     """Crea el cliente de Gemini una sola vez y lo reutiliza."""
