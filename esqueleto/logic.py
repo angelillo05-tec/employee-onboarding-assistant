@@ -6,7 +6,9 @@ módulos. Mantened las firmas de procesar_turno y generar_checklist.
 
 from context import seleccionar_contexto
 from gemini_client import llamar_llm
-from validators import clasificar, validar
+from validators import clasificar, validar, mensaje_rechazo 
+from prompts import construir_prompt_chat
+from state import agregar_mensaje, obtener_historial 
 
 
 def respuesta_ok(mensaje: str, data: dict | None = None) -> dict:
@@ -32,7 +34,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
         return respuesta_ok(
             "Rechazado sin llamar al modelo",
             {
-                "respuesta":  f"TODO:mensaje de rechazo para {categoria}",
+                "respuesta": mensaje_rechazo(categoria),
                 "docs_usados": [],
                 "metricas": None,
             },
@@ -42,11 +44,14 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     dia = state.get("dia_onboarding", 1)
     docs, faq = seleccionar_contexto(mensaje, empleado, dia)
 
-    prompt =  f"TODO:prompt real con {len(docs)} docs y {len(faq)} FAQ\n\n{mensaje}"
+    historial = obtener_historial(state)
+    prompt = construir_prompt_chat(empleado, dia, docs, faq, historial, mensaje)
     texto, metricas = llamar_llm(prompt)
+    if metricas.get("error"):
+        return respuesta_error("El modelo no respondió", [metricas["error"]])
 
-    state["messages"].append({"role": "user", "text": mensaje})
-    state["messages"].append({"role": "assistant", "text": texto})
+    agregar_mensaje(state, "user", mensaje)
+    agregar_mensaje(state, "assistant", texto)
     return respuesta_ok(
         "Turno completado",
         {"respuesta": texto, "docs_usados": [d["id"] for d in docs], "metricas": metricas},
