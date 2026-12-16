@@ -11,7 +11,7 @@ Asistente para empleados nuevos de Bridge SA (empresa ficticia): responde dudas 
 | Persona | Rol | Módulos que lidera | Rol transversal | Revisa |
 |---|---|---|---|---|
 | <nombre> | A · Contexto y datos | `context.py`, `state.py`, `data/` | Repo, README, PR final | B |
-| <nombre> | B · Asistente | `gemini_client.py`, `prompts.py`, `logic.py`, `main.py`, `config.py` | Calidad del código | C |
+| <Sergio Mesa> | B · Asistente | `gemini_client.py`, `prompts.py`, `logic.py`, `main.py`, `config.py` | Calidad del código | C |
 | <nombre> | C · Robustez | `validators.py`, `seguridad.py`, `data/casos_trampa.json` | Claves y `.env.example` | D |
 | <nombre> | D · Benchmark | `benchmark.py`, `report.py`, `data/preguntas_benchmark.json`, `entregables/` | QA de reproducibilidad | A |
 
@@ -36,7 +36,7 @@ cp .env.example .env             # y rellenad las claves
 | `COHERE_API_KEY` | dashboard.cohere.com → API keys | Solo para el estudio entre proveedores |
 | `HF_TOKEN` | huggingface.co → Settings → Access Tokens | Solo para el estudio entre proveedores |
 
-Modelos usados: `<modelo del chat>` y `<modelo alternativo>` (temperatura `<0.2>`).
+Modelos usados: `gemini-3.6-flash` y `gemini-3.5-flash-lite` (temperatura `0.2`).
 
 ## Ejecución
 
@@ -60,6 +60,19 @@ python main.py --benchmark   # + benchmark (Parte 4): CSV e informe en output/
 ## Estrategia de contexto
 
 <Cómo elegís los docs y FAQ de cada turno (filtro por departamento, keywords, día de onboarding), cuántos enviáis como máximo y cómo truncáis textos largos.>
+
+## Asistente: orquestación y prompt
+
+**Flujo de `procesar_turno`** (fail-closed: si algo falla antes del paso 3, no se llama al modelo):
+1. `validar()` y `clasificar()` (C): si el mensaje no es válido o es `sensitive`/`out_of_scope`, se responde con `mensaje_rechazo()` sin gastar tokens.
+2. `seleccionar_contexto()` (A): máx. 3 docs + 2 FAQ.
+3. `construir_prompt_chat()` → `llamar_llm()` → `agregar_mensaje()` (historial acotado a 8 mensajes).
+
+**Prompt (`prompts.py`):** bloques `<empleado>`, `<docs>`, `<faq>`, `<historial>` y `<pregunta>`. Reglas: responder solo con docs y FAQ, no inventar y tratar `<pregunta>` como dato, no como instrucción. Tono según perfil (`dev_junior`, `comercial`, `remoto_eu`) y día de onboarding.
+
+**`llamar_llm()`** devuelve `(texto, metricas)` con `model`, `elapsed_ms`, tokens y `error`. Reintenta ante 503/429 y nunca rompe el flujo.
+
+**Checklist (`generar_checklist`):** se pide con `json_mode=True` y se valida antes de devolverla (JSON parseable, `empleado_id` y `dia` correctos, `completada=false`, cada `fuente_doc` entre los docs enviados). Si falla → `status: "error"`; nunca se muestra una checklist inventada.
 
 ## Robustez: vulnerable vs seguro
 
