@@ -58,3 +58,27 @@ def construir_prompt_chat(empleado, dia, docs, faq, historial, pregunta) -> str:
         _historial(historial),
         f"<pregunta>\n{pregunta}\n</pregunta>",
     ])
+
+
+def construir_prompt_checklist(empleado: dict, dia: int, docs: list[dict]) -> str:
+    """Prompt para la checklist del día en JSON (lo usa generar_checklist)."""
+    ids = [d["id"] for d in docs]
+    formato = {
+        "empleado_id": empleado.get("id"),
+        "dia": dia,
+        "tareas": [
+            {"id": "t1", "titulo": "...", "completada": False, "fuente_doc": ids[0] if ids else ""}
+        ],
+        "mensaje_resumen": "...",
+    }
+    return "\n\n".join([
+        REGLAS,
+        _empleado(empleado, dia),
+        _docs(docs),
+        "<tarea>\n"
+        f"Crea entre 3 y 6 tareas para el día {dia} de onboarding de este empleado.\n"
+        f"Cada fuente_doc debe ser EXACTAMENTE uno de estos ids: {ids}.\n"
+        "completada siempre false. Devuelve SOLO un JSON con este formato:\n"
+        f"{json.dumps(formato, ensure_ascii=False)}\n"
+        "</tarea>",
+    ])

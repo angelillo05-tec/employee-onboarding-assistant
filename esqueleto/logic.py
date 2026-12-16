@@ -3,11 +3,11 @@
 STUB del día 1: el flujo completo ya funciona con los stubs de los demás
 módulos. Mantened las firmas de procesar_turno y generar_checklist.
 """
-
+import json
 from context import seleccionar_contexto
 from gemini_client import llamar_llm
 from validators import clasificar, validar, mensaje_rechazo 
-from prompts import construir_prompt_chat
+from prompts import construir_prompt_chat, construir_prompt_checklist
 from state import agregar_mensaje, obtener_historial 
 
 
@@ -58,26 +58,49 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     )
 
 
-def generar_checklist(empleado: dict, dia: int) -> dict:
-    """Genera el checklist JSON del día de onboarding (1–5).
+def _validar_checklist(cl: dict, empleado_id: str, dia: int, ids_validos: set) -> list[str]:
+    """Devuelve la lista de problemas; vacía = checklist válida."""
+    errores = []
+    if cl.get("empleado_id") != empleado_id:
+        errores.append("empleado_id no coincide")
+    if cl.get("dia") != dia:
+        errores.append("dia no coincide")
+    tareas = cl.get("tareas")
+    if not isinstance(tareas, list) or not tareas:
+        errores.append("tareas vacía o no es lista")
+        tareas = []
+    for t in tareas:
+        if not t.get("id") or not t.get("titulo"):
+            errores.append(f"tarea sin id o titulo: {t}")
+        if t.get("completada") is not False:
+            errores.append(f"{t.get('id')}: completada debe ser false")
+        if t.get("fuente_doc") not in ids_validos:
+            errores.append(f"{t.get('id')}: fuente_doc inventada ({t.get('fuente_doc')})")
+    if not cl.get("mensaje_resumen"):
+        errores.append("falta mensaje_resumen")
+    return errores
 
-    TODO (B, D4): pedir el JSON al modelo (json_mode=True), parsearlo y validarlo.
-    STUB: checklist fijo con el formato del enunciado.
-    """
-    checklist = {
-        "empleado_id": empleado.get("id"),
-        "dia": dia,
-        "tareas": [
-            {
-                "id": "t01",
-                "titulo": "[stub] Unirse a los canales obligatorios de Slack",
-                "completada": False,
-                "fuente_doc": "doc_it_02",
-            }
-        ],
-        "mensaje_resumen": "[stub] Checklist de prueba",
-    }
+
+def generar_checklist(empleado: dict, dia: int) -> dict:
+    """Genera el checklist JSON del día de onboarding (1-5), validado contra los docs."""
+    docs, _faq = seleccionar_contexto(f"tareas del día {dia} de onboarding", empleado, dia)
+    ids_validos = {d["id"] for d in docs}
+
+    prompt = construir_prompt_checklist(empleado, dia, docs)
+    texto, metricas = llamar_llm(prompt, json_mode=True)
+    if metricas.get("error"):
+        return respuesta_error("El modelo no respondió", [metricas["error"]])
+
+    try:
+        checklist = json.loads(texto)
+    except json.JSONDecodeError:
+        return respuesta_error("La respuesta no es JSON", [texto[:200]])
+
+    errores = _validar_checklist(checklist, empleado.get("id"), dia, ids_validos)
+    if errores:
+        return respuesta_error("Checklist no válido", errores)
+
     return respuesta_ok(
-        "Checklist generado (stub)",
-        {"checklist": checklist, "docs_usados": ["doc_it_02"], "metricas": None},
+        "Checklist generado",
+        {"checklist": checklist, "docs_usados": sorted(ids_validos), "metricas": metricas},
     )
