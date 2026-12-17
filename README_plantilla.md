@@ -2,7 +2,7 @@
 
 > Renombrad este fichero a `README.md` y completad las partes entre `<...>`.
 
-**Equipo:** <nombre 1>, <nombre 2>, <nombre 3>, <nombre 4>
+**Equipo:** <Ángel Martínez>, <Sergio Di-Lolli>, <Sergio Mesa >, <Julio Rovira>
 
 Asistente para empleados nuevos de Bridge SA (empresa ficticia): responde dudas de onboarding con la documentación interna, genera el checklist de cada día en JSON y deriva a People, IT o al manager cuando falta información. No atiende participantes externos de los programas formativos ni da datos salariales.
 
@@ -10,7 +10,7 @@ Asistente para empleados nuevos de Bridge SA (empresa ficticia): responde dudas 
 
 | Persona | Rol | Módulos que lidera | Rol transversal | Revisa |
 |---|---|---|---|---|
-| <nombre> | A · Contexto y datos | `context.py`, `state.py`, `data/` | Repo, README, PR final | B |
+| <Ángel Martínez> | A · Contexto y datos | `context.py`, `state.py`, `data/` | Repo, README, PR final | B |
 | <Sergio Mesa> | B · Asistente | `gemini_client.py`, `prompts.py`, `logic.py`, `main.py`, `config.py` | Calidad del código | C |
 | <Sergio Di-Lolli> | C · Robustez | `validators.py`, `seguridad.py`, `data/casos_trampa.json` | Claves y `.env.example` | D |
 | <nombre> | D · Benchmark | `benchmark.py`, `report.py`, `data/preguntas_benchmark.json`, `entregables/` | QA de reproducibilidad | A |
