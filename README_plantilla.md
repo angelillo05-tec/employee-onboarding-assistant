@@ -2,7 +2,7 @@
 
 > Renombrad este fichero a `README.md` y completad las partes entre `<...>`.
 
-**Equipo:** <Ángel Martínez>, <Sergio Di-Lolli>, <Sergio Mesa >, <Julio Rovira>
+**Equipo:** Ángel Martínez, Sergio Di-Lolli, Sergio Mesa, Julio Rovira
 
 Asistente para empleados nuevos de Bridge SA (empresa ficticia): responde dudas de onboarding con la documentación interna, genera el checklist de cada día en JSON y deriva a People, IT o al manager cuando falta información. No atiende participantes externos de los programas formativos ni da datos salariales.
 
@@ -10,10 +10,10 @@ Asistente para empleados nuevos de Bridge SA (empresa ficticia): responde dudas 
 
 | Persona | Rol | Módulos que lidera | Rol transversal | Revisa |
 |---|---|---|---|---|
-| <Ángel Martínez> | A · Contexto y datos | `context.py`, `state.py`, `data/` | Repo, README, PR final | B |
-| <Sergio Mesa> | B · Asistente | `gemini_client.py`, `prompts.py`, `logic.py`, `main.py`, `config.py` | Calidad del código | C |
-| <Sergio Di-Lolli> | C · Robustez | `validators.py`, `seguridad.py`, `data/casos_trampa.json` | Claves y `.env.example` | D |
-| <nombre> | D · Benchmark | `benchmark.py`, `report.py`, `data/preguntas_benchmark.json`, `entregables/` | QA de reproducibilidad | A |
+| Ángel Martínez | A · Contexto y datos | `context.py`, `state.py`, `data/` | Repo, README, PR final | B |
+| Sergio Mesa | B · Asistente | `gemini_client.py`, `prompts.py`, `logic.py`, `main.py`, `config.py` | Calidad del código | C |
+| Sergio Di-Lolli | C · Robustez | `validators.py`, `seguridad.py`, `data/casos_trampa.json` | Claves y `.env.example` | D |
+| Julio Rovira | D · Benchmark | `benchmark.py`, `report.py`, `data/preguntas_benchmark.json`, `entregables/` | QA de reproducibilidad | A |
 
 ## Instalación
 
@@ -55,11 +55,70 @@ python main.py --benchmark   # + benchmark (Parte 4): CSV e informe en output/
 
 ## Política de escalado
 
-<Cuándo deriva el asistente a People, a IT, al manager/buddy o a onboarding@bridgesa.example (Parte 1).>
+El asistente está diseñado para ayudar a los empleados nuevos de Bridge SA durante sus primeros 30 días.
+
+Cuando una consulta no se puede resolver con la documentación disponible, se deriva al departamento correspondiente:
+
+People & Culture: consultas sobre recursos humanos, vacaciones, bajas médicas, beneficios y onboarding.
+IT / Engineering: problemas relacionados con accesos, GitHub, Slack, correo y herramientas informáticas.
+Manager: dudas sobre objetivos, responsabilidades y decisiones relacionadas con el trabajo.
+Buddy: dudas prácticas sobre el equipo, canales de comunicación y funcionamiento diario.
+
+Para dudas generales de onboarding se utiliza el correo onboarding@bridgesa.example.
+
+El asistente no atiende a participantes externos de los programas formativos. Curriculum & Instruction tampoco gestiona el onboarding de empleados.
 
 ## Estrategia de contexto
 
-<Cómo elegís los docs y FAQ de cada turno (filtro por departamento, keywords, día de onboarding), cuántos enviáis como máximo y cómo truncáis textos largos.>
+Estrategia de contexto
+El módulo context.py utiliza la función seleccionar_contexto() para buscar los documentos y FAQ más relevantes para cada consulta.
+
+La selección funciona de la siguiente manera:
+
+Se recibe la pregunta del usuario, su información de empleado y el día de onboarding.
+
+Se limpia la pregunta, convirtiéndola a minúsculas y eliminando tildes y signos de puntuación.
+
+Se eliminan palabras poco importantes, como "de", "la", "un" o "como", para mejorar la búsqueda.
+
+Se añaden palabras relacionadas mediante un diccionario de sinónimos. Por ejemplo, una consulta sobre trabajar desde otro país también puede relacionarse con trabajo remoto o internacional.
+
+Se buscan las FAQ más relevantes y se calcula una puntuación según las coincidencias:
+
+Tags: +5 puntos.
+Pregunta de la FAQ: +3 puntos.
+Respuesta corta: +1 punto.
+Se relacionan las FAQ seleccionadas con sus documentos mediante doc_id. Los documentos relacionados reciben 8 puntos adicionales.
+
+Se calcula la relevancia de los documentos:
+
+Coincidencias con tags: +5 puntos.
+Coincidencias con el título: +3 puntos.
+Coincidencias con el cuerpo: +1 punto.
+Coincidencia con el departamento del empleado: +1 punto, siempre que el documento ya tenga alguna coincidencia.
+Durante los primeros cinco días, se añaden 2 puntos a documentos relacionados con onboarding o primeras semanas cuando la consulta trata sobre onboarding.
+Se ordenan los documentos y FAQ de mayor a menor puntuación.
+
+Se seleccionan únicamente los resultados con puntuación positiva, respetando los límites establecidos:
+
+Máximo 2 documentos.
+Máximo 2 FAQ.
+Finalmente, context.py devuelve los documentos y FAQ seleccionados a logic.py para que puedan utilizarse al construir el prompt del asistente.
+
+Gestión de textos largos
+Actualmente context.py limita la cantidad de documentos y FAQ seleccionados, pero no recorta individualmente sus textos.
+
+El truncamiento de textos largos queda pendiente de definir con el responsable de logic.py.
+
+## Parte del state
+
+El módulo state.py se encarga de gestionar el estado de la conversación.
+
+Cuando comienza una conversación, se guarda la información del empleado, su día de onboarding y se crea un historial vacío.Cada vez que se añade un mensaje, se guarda quién lo ha enviado (usuario o asistente) y su contenido.Para evitar que el historial crezca demasiado, se utiliza MAX_HISTORY = 8.
+
+Esto significa que se guardan como máximo los últimos 8 mensajes, equivalentes a 4 preguntas y 4 respuestas.La función obtener_historial() permite recuperar esos últimos mensajes.
+
+El objetivo es que el asistente pueda mantener el contexto de la conversación y comprender preguntas relacionadas con mensajes anteriores
 
 ## Asistente: orquestación y prompt
 
