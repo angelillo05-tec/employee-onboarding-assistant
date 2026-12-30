@@ -18,10 +18,10 @@ Asistente para empleados nuevos de Bridge SA (empresa ficticia): responde dudas 
 ## Instalación
 
 ```bash
-git clone <URL del repo>
-cd <carpeta>
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+git clone https://github.com/angelillo05-tec/employee-onboarding-assistant.git #git@github.com:angelillo05-tec/employee-onboarding-assistant.git
+cd employee-onboarding-assistant
+python -m venv venv #Con python 3.13: py -3.13 -m venv venv
+source venv/bin/activate # Windows: venv\Scripts\activate y Git bash: source venv/Scripts/activate
 pip install -r requirements.txt
 cp .env.example .env             # y rellenad las claves
 ```
@@ -40,9 +40,13 @@ Modelos usados: `gemini-3.6-flash` y `gemini-3.5-flash-lite` (temperatura `0.2`)
 
 ## Ejecución
 
+> El límite gratuito es de unas 20 peticiones al día por modelo. Lanzad las demos y el benchmark en días distintos o con claves distintas; `python main.py --benchmark` los ejecuta juntos y puede superarlo.
+
 ```bash
-python main.py               # demos 0–4
-python main.py --benchmark   # + benchmark (Parte 4): CSV e informe en output/
+cd esqueleto #posicionarse en esqueleto
+#Ten en cuenta que ejecutar toda la practica puede superar el limite gratuito diario, así que la ejecucion la dividimos en dos:
+python main.py        # demos 0–4
+python benchmark.py   # ejecuta solo el benchmark
 ```
 
 | Demo | Qué muestra |
@@ -156,9 +160,6 @@ Para evitar que el asistente responda a ataques o invente datos, usamos un enfoq
 
 
 ## Resultados del benchmark
-
-<Modelos comparados, latencia y tokens medios (ver `output/`), modelo elegido y por qué. Enlace a `entregables/matriz_decision.md` y `entregables/recomendacion.md`.>
-
 
 | Modelo | Runs OK | Latencia media (ms) | Prompt tokens media | Output tokens media | Total tokens media |
 |---|---:|---:|---:|---:|---:|
