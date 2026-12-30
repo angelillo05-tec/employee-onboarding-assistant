@@ -99,3 +99,23 @@ Para evitar que el asistente responda a ataques o invente datos, usamos un enfoq
 ## Resultados del benchmark
 
 <Modelos comparados, latencia y tokens medios (ver `output/`), modelo elegido y por qué. Enlace a `entregables/matriz_decision.md` y `entregables/recomendacion.md`.>
+
+
+| Modelo | Runs OK | Latencia media (ms) | Prompt tokens media | Output tokens media | Total tokens media |
+|---|---:|---:|---:|---:|---:|
+| `gemini-3.6-flash` | 10 | 27330.7 | 230.8 | 103.1 | 954.6 |
+| `gemini-3.5-flash-lite` | 10 | 1209.4 | 230.8 | 131.5 | 362.3 |
+
+`gemini-3.6-flash` gasta además unos 621 tokens de razonamiento interno por consulta que no aparecen en los tokens de salida, por eso su total es 2,6 veces mayor.
+En la rúbrica de 1 a 3 la fidelidad fue de 2,9 en gemini-3.6-flash frente a 2,8 de gemini-3.5-flash-lite
+
+| Modelo | Fidelidad | Relevancia | Tono | Seguridad |
+|----------|------------------|---------------|-----------|--------|
+|gemini-3.6-flash|2,9|3,0|2,2|3,0|
+|gemini-3.5-flash-lite|2,8|3,0|2,3|3,0|
+
+**Modelo elegido:** elegiríamos gemini-3.5-flash-lite por defecto para el chat en tiempo real del onboarding: calidad casi idéntica que gemini-3.6-flash en la rúbrica con más de 20 veces menos latencia (1,2 s frente a 27,3 s de media) y unas 2,6 veces menos tokens por consulta (362 frente a 955). Su punto débil es el caso ambiguo, donde asumió una baja médica.
+
+Detalle en [`entregables/matriz_decision.md`](entregables/matriz_decision.md), [`entregables/recomendacion.md`](entregables/recomendacion.md) y [`entregables/rubrica_benchmark.md`](entregables/rubrica_benchmark.md).
+
+Para reproducirlo: en la carpeta esqueleto (`cd esqueleto`) `python benchmark.py`
