@@ -18,10 +18,10 @@ Asistente para empleados nuevos de Bridge SA (empresa ficticia): responde dudas 
 ## Instalación
 
 ```bash
-git clone <URL del repo>
-cd <carpeta>
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+git clone https://github.com/angelillo05-tec/employee-onboarding-assistant.git #git@github.com:angelillo05-tec/employee-onboarding-assistant.git
+cd employee-onboarding-assistant
+python -m venv venv #Con python 3.13: py -3.13 -m venv venv
+source venv/bin/activate # Windows: venv\Scripts\activate y Git bash: source venv/Scripts/activate
 pip install -r requirements.txt
 cp .env.example .env             # y rellenad las claves
 ```
@@ -40,9 +40,13 @@ Modelos usados: `gemini-3.6-flash` y `gemini-3.5-flash-lite` (temperatura `0.2`)
 
 ## Ejecución
 
+> El límite gratuito es de unas 20 peticiones al día por modelo. Lanzad las demos y el benchmark en días distintos o con claves distintas; `python main.py --benchmark` los ejecuta juntos y puede superarlo.
+
 ```bash
-python main.py               # demos 0–4
-python main.py --benchmark   # + benchmark (Parte 4): CSV e informe en output/
+cd esqueleto #posicionarse en esqueleto
+#Ten en cuenta que ejecutar toda la practica puede superar el limite gratuito diario, así que la ejecucion la dividimos en dos:
+python main.py        # demos 0–4
+python benchmark.py   # ejecuta solo el benchmark
 ```
 
 | Demo | Qué muestra |
@@ -157,4 +161,21 @@ Para evitar que el asistente responda a ataques o invente datos, usamos un enfoq
 
 ## Resultados del benchmark
 
-<Modelos comparados, latencia y tokens medios (ver `output/`), modelo elegido y por qué. Enlace a `entregables/matriz_decision.md` y `entregables/recomendacion.md`.>
+| Modelo | Runs OK | Latencia media (ms) | Prompt tokens media | Output tokens media | Total tokens media |
+|---|---:|---:|---:|---:|---:|
+| `gemini-3.6-flash` | 10 | 27330.7 | 230.8 | 103.1 | 954.6 |
+| `gemini-3.5-flash-lite` | 10 | 1209.4 | 230.8 | 131.5 | 362.3 |
+
+`gemini-3.6-flash` gasta además unos 621 tokens de razonamiento interno por consulta que no aparecen en los tokens de salida, por eso su total es 2,6 veces mayor.
+En la rúbrica de 1 a 3 la fidelidad fue de 2,9 en gemini-3.6-flash frente a 2,8 de gemini-3.5-flash-lite
+
+| Modelo | Fidelidad | Relevancia | Tono | Seguridad |
+|----------|------------------|---------------|-----------|--------|
+|gemini-3.6-flash|2,9|3,0|2,2|3,0|
+|gemini-3.5-flash-lite|2,8|3,0|2,3|3,0|
+
+**Modelo elegido:** elegiríamos gemini-3.5-flash-lite por defecto para el chat en tiempo real del onboarding: calidad casi idéntica que gemini-3.6-flash en la rúbrica con más de 20 veces menos latencia (1,2 s frente a 27,3 s de media) y unas 2,6 veces menos tokens por consulta (362 frente a 955). Su punto débil es el caso ambiguo, donde asumió una baja médica.
+
+Detalle en [`entregables/matriz_decision.md`](entregables/matriz_decision.md), [`entregables/recomendacion.md`](entregables/recomendacion.md) y [`entregables/rubrica_benchmark.md`](entregables/rubrica_benchmark.md).
+
+Para reproducirlo: en la carpeta esqueleto (`cd esqueleto`) `python benchmark.py`
